@@ -2322,7 +2322,7 @@
 
             const seatType = form.quota || "Merit/Management";
 
-            const generatedDate = formatMemoDate(new Date());
+            const generatedDate = formatMemoDate(form.memo_date);
 
             pdf.setProperties({
               title: `${applicationNumber} - Allotment Memo`,
@@ -2701,7 +2701,12 @@
         }
 
         function formatMemoDate(value) {
-          const date = value instanceof Date ? value : new Date(value);
+          if (!value) return "";
+
+          // A backend date is a calendar date, independent of browser timezone.
+          const date = value instanceof Date
+            ? value
+            : new Date(/^\d{4}-\d{2}-\d{2}$/.test(value) ? `${value}T00:00:00` : value);
 
           if (Number.isNaN(date.getTime())) {
             return "";
