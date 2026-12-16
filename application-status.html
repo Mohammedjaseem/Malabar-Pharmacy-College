@@ -2519,7 +2519,7 @@
             pdf.setFontSize(11.5);
 
             pdf.text(
-              `Date of Joining: from ${MEMO_CONFIG.joiningFrom} TO ${MEMO_CONFIG.joiningTo}`,
+              getMemoJoiningText(form),
               25,
               205,
             );
@@ -2714,6 +2714,20 @@
           }
 
           return programType || "B.Pharm(BP)";
+        }
+
+        function getMemoJoiningText(form) {
+          const from = formatMemoDate(form.joining_from) || MEMO_CONFIG.joiningFrom;
+          const to = formatMemoDate(form.joining_to) || MEMO_CONFIG.joiningTo;
+          const match = String(form.joining_deadline_time || "").trim()
+            .match(/^([01]\d|2[0-3]):([0-5]\d)(?::[0-5]\d)?$/);
+          let deadline = "";
+          if (match) {
+            const hour = Number(match[1]);
+            const minutes = match[2] === "00" ? "" : `:${match[2]}`;
+            deadline = ` by ${hour % 12 || 12}${minutes} ${hour < 12 ? "AM" : "PM"}`;
+          }
+          return `Date of Joining: from ${from} TO ${to}${deadline}`;
         }
 
         function formatMemoDate(value) {
