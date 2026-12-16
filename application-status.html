@@ -1459,6 +1459,8 @@
           joiningTo: "10.08.2026",
           place: "Manur",
           logoUrl: "assets/img/logo/logo.png",
+          principalSignatureUrl: "assets/img/memo/principal-signature.png",
+          collegeSealUrl: "assets/img/memo/college-seal.png",
         });
 
         const STATUS_META = {
@@ -2532,6 +2534,19 @@
             pdf.text(`Place:${MEMO_CONFIG.place}`, 25, 218);
 
             pdf.text(`Date:${generatedDate}`, 25, 224);
+
+            const [principalSignature, collegeSeal] = await Promise.all([
+              loadImageData(MEMO_CONFIG.principalSignatureUrl),
+              loadImageData(MEMO_CONFIG.collegeSealUrl),
+            ]);
+
+            if (principalSignature) {
+              addImageContained(pdf, principalSignature, 151, 207, 34, 9);
+            }
+
+            if (collegeSeal) {
+              addImageContained(pdf, collegeSeal, 119, 208, 21, 21);
+            }
 
             pdf.text("Principal", 160, 218);
 
