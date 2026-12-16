@@ -2540,13 +2540,14 @@
               loadImageData(MEMO_CONFIG.collegeSealUrl),
             ]);
 
-            if (principalSignature) {
-              addImageContained(pdf, principalSignature, 151, 207, 34, 9);
+            if (!principalSignature || !collegeSeal) {
+              throw new Error(
+                "The principal signature or college seal could not be loaded. Please refresh and try again.",
+              );
             }
 
-            if (collegeSeal) {
-              addImageContained(pdf, collegeSeal, 119, 208, 21, 21);
-            }
+            addImageContained(pdf, principalSignature, 151, 200, 34, 16);
+            addImageContained(pdf, collegeSeal, 119, 208, 21, 21);
 
             pdf.text("Principal", 160, 218);
 
