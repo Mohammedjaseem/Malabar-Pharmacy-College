@@ -2717,8 +2717,12 @@
         }
 
         function getMemoJoiningText(form) {
-          const from = formatMemoDate(form.joining_from) || MEMO_CONFIG.joiningFrom;
-          const to = formatMemoDate(form.joining_to) || MEMO_CONFIG.joiningTo;
+          let from = formatMemoDate(form.joining_from);
+          let to = formatMemoDate(form.joining_to);
+          if (!from && !to) {
+            from = MEMO_CONFIG.joiningFrom;
+            to = MEMO_CONFIG.joiningTo;
+          }
           const match = String(form.joining_deadline_time || "").trim()
             .match(/^([01]\d|2[0-3]):([0-5]\d)(?::[0-5]\d)?$/);
           let deadline = "";
@@ -2727,7 +2731,10 @@
             const minutes = match[2] === "00" ? "" : `:${match[2]}`;
             deadline = ` by ${hour % 12 || 12}${minutes} ${hour < 12 ? "AM" : "PM"}`;
           }
-          return `Date of Joining: from ${from} TO ${to}${deadline}`;
+          const dates = from && to && from !== to
+            ? `from ${from} TO ${to}`
+            : from || `on or before ${to}`;
+          return `Date of Joining: ${dates}${deadline}`;
         }
 
         function formatMemoDate(value) {
