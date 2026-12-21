@@ -23,7 +23,21 @@ test('memo uses saved dates and formats the deadline as by 4 PM', () => {
   assert.ok(ctx.getMemoJoiningText({ joining_deadline_time: '00:00' }).endsWith(' by 12 AM'));
 });
 
-test('memo falls back per missing date and omits invalid deadlines', () => {
-  assert.equal(ctx.getMemoJoiningText({ joining_from: '2026-08-06', joining_deadline_time: '25:00' }),
-    'Date of Joining: from 06.08.2026 TO 10.08.2026');
+test('memo shows only the API from date when the to date is absent', () => {
+  for (const to of [undefined, null, '']) {
+    assert.equal(ctx.getMemoJoiningText({ joining_from: '2026-08-06', joining_to: to, joining_deadline_time: '25:00' }),
+      'Date of Joining: 06.08.2026');
+  }
+});
+
+test('memo shows equal API dates once and preserves the deadline', () => {
+  assert.equal(ctx.getMemoJoiningText({ joining_from: '2026-12-20', joining_to: '2026-12-20', joining_deadline_time: '16:00' }),
+    'Date of Joining: 20.12.2026 by 4 PM');
+});
+
+test('memo shows only the API to date as the latest joining date', () => {
+  for (const from of [undefined, null, '']) {
+    assert.equal(ctx.getMemoJoiningText({ joining_from: from, joining_to: '2026-12-22' }),
+      'Date of Joining: on or before 22.12.2026');
+  }
 });
